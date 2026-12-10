@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NAIYYA.OS — Digital Worlds</title>
+
+    <!-- SEO & Structured Data -->
+    <meta name="description" content="Naiyya Thapa's digital portfolio: builder, researcher, writer. Six interconnected worlds exploring AI, human-centred design, and intellectual independence.">
+    <link rel="canonical" href="https://naiyya.os/">
+    <meta property="og:title" content="NAIYYA.OS — Digital Worlds">
+    <meta property="og:description" content="Curiosity is my operating system. Six worlds. One interconnected topology.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://naiyya.os/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="NAIYYA.OS — Digital Worlds">
+    <meta name="twitter:description" content="Curiosity is my operating system. Six worlds. One interconnected topology.">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Naiyya Thapa",
+        "url": "https://naiyya.os/",
+        "description": "Builder, researcher, writer focused on AI, computer engineering, human-centred design, and entrepreneurship. Founder of SubtleSense.",
+        "sameAs": [
+            "https://github.com/jiwoo7",
+            "https://www.linkedin.com/in/naiyya-thapa/",
+            "https://naiyyathapa.substack.com/"
+        ]
+    }
+    </script>
+
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           1. GLOBAL RESET & VARIABLES
+           ========================================= */
+        :root {
+            --bg-color: #050505;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-serif: 'Cormorant Garamond', Georgia, serif;
+
+            /* World Palettes */
+            --color-home: #C0C0C0;
+            --color-build: #00FFFF;
+            --color-research: #E6E6FA;
+            --color-writing: #FFFFF0;
+            --color-identity: #8B0000;
+            --color-aura: #D4AF37;
+
+            --color-source: #ffffff;
+            --color-dest: #ffffff;
+
+            --transition-duration: 4s;
+            --ease-cinematic: cubic-bezier(0.645, 0.045, 0.355, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            overflow: hidden; 
+            height: 100vh;
+            width: 100vw;
+            -webkit-font-smoothing: antialiased;
+            touch-action: pan-y;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+
+        /* =========================================
+           2. WORLD-AWARE CURSOR ENGINE
+           ========================================= */
+        .cursor-dot, .cursor-outline {
+            position: fixed; top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%; z-index: 9999;
+            pointer-events: none; mix-blend-mode: difference;
+            will-change: transform;
+        }
+        .cursor-dot { width: 8px; height: 8px; background-color: white; }
+        .cursor-outline {
+            width: 40px; height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: width 0.3s, height 0.3s, border-color 0.3s, border-radius 0.3s;
+        }
+        body.hovering-interactive .cursor-outline {
+            width: 60px; height: 60px; background: rgba(255,255,255,0.05);
+        }
+        body[data-world="build"] .cursor-outline { border-color: var(--color-build); box-shadow: 0 0 15px var(--color-build); }
+        body[data-world="research"] .cursor-outline { border-color: var(--color-research); border-style: dashed; }
+        body[data-world="writing"] .cursor-outline { border-color: var(--color-writing); border-radius: 4px; box-shadow: 0 0 15px var(--color-writing); }
+        body[data-world="identity"] .cursor-outline { border-color: var(--color-identity); box-shadow: 0 0 15px var(--color-identity); }
+        body[data-world="aura"] .cursor-outline { border-color: var(--color-aura); border-style: double; box-shadow: 0 0 15px var(--color-aura); }
+
+        /* =========================================
+           3. 3D CANVAS & INTRO
+           ========================================= */
+        #canvas-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; pointer-events: none;
+        }
+
+        #intro-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 100; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            background: transparent; /* Let the 3D show through! */
+            transition: opacity 0.8s ease;
+        }
+        .intro-text {
+            font-family: var(--font-display); font-size: clamp(1.2rem, 3vw, 2rem);
+            font-weight: 300; letter-spacing: 0.25em; color: #fff;
+            text-shadow: 0 0 20px rgba(255,255,255,0.5);
+            text-align: center; opacity: 0; transform: translateY(20px) scale(0.95);
+            max-width: 80%; line-height: 1.6;
+            position: absolute;
+        }
+        .skip-btn {
+            position: absolute; bottom: 40px; right: 40px;
+            background: rgba(0,0,0,0.5); border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff; padding: 12px 24px;
+            font-family: var(--font-mono); font-size: 0.75rem;
+            letter-spacing: 0.15em; backdrop-filter: blur(4px);
+            cursor: pointer; transition: all 0.3s ease; z-index: 101;
+        }
+        .skip-btn:hover { border-color: #fff; background: rgba(255,255,255,0.1); }
+
+        /* =========================================
+           4. TRANSITION OVERLAY
+           ========================================= */
+        #transition-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5,5,5,0.95); backdrop-filter: blur(10px); 
+            z-index: 200; display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s;
+        }
+        #transition-overlay.active { opacity: 1; pointer-events: auto; }
+        .orbit-container { position: relative; width: 200px; height: 200px; }
+        .orbit-point {
+            position: absolute; width: 14px; height: 14px; border-radius: 50%;
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            will-change: transform, opacity;
+        }
+        .point-a { background: var(--color-source); box-shadow: 0 0 30px 5px var(--color-source); }
+        .point-b { background: var(--color-dest); box-shadow: 0 0 30px 5px var(--color-dest); }
+        .merge-flash {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 20px; height: 20px; background: #fff; border-radius: 50%;
+            opacity: 0; will-change: transform, opacity;
+            box-shadow: 0 0 50px 20px #fff;
+        }
+        .shockwave {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 20px; height: 20px; border-radius: 50%;
+            border: 2px solid var(--color-dest); opacity: 0;
+            will-change: transform, opacity;
+        }
+        .circular-text {
+            position: absolute; bottom: 28%; font-family: var(--font-mono);
+            font-size: 0.8rem; letter-spacing: 0.4em; color: rgba(255,255,255,0.8);
+            text-transform: uppercase;
+        }
+
+        /* =========================================
+           5. MAIN UI & HUD
+           ========================================= */
+        #nexus-hud {
+            position: relative; z-index: 10; height: 100%; width: 100%;
+            opacity: 0; pointer-events: none; transition: opacity 1s ease;
+        }
+        #nexus-hud.active { pointer-events: auto; opacity: 1; }
+
+        .hud-top {
+            position: absolute; top: 40px; left: 40px; right: 40px;
+            display: flex; justify-content: space-between; align-items: flex-start;
+            font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary);
+            flex-wrap: wrap; gap: 16px;
+        }
+        .hud-nav { display: flex; gap: 24px; flex-wrap: wrap; }
+        .hud-nav a {
+            color: var(--text-secondary); text-decoration: none;
+            transition: color 0.3s; cursor: pointer;
+            position: relative; padding-bottom: 4px; letter-spacing: 0.1em;
+        }
+        .hud-nav a::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 0;
+            height: 1px; background: currentColor; transition: width 0.3s;
+        }
+        .hud-nav a:hover::after, .hud-nav a.active::after { width: 100%; }
+        .hud-nav a:hover, .hud-nav a.active { color: #fff; }
+
+        .hud-bottom {
+            position: absolute; bottom: 40px; left: 40px;
+            font-family: var(--font-mono); font-size: 0.65rem;
+            color: var(--text-secondary); letter-spacing: 0.15em;
+        }
+
+        /* =========================================
+           6. WORLD PANELS
+           ========================================= */
+        .world-panel {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 50; background: rgba(5, 5, 5, 0.85); /* More transparent so 3D shows */
+            backdrop-filter: blur(20px);
+            opacity: 0; pointer-events: none;
+            transform: translateY(40px);
+            transition: opacity 0.7s var(--ease-cinematic), transform 0.7s var(--ease-cinematic);
+            overflow-y: auto; display: flex; flex-direction: column;
+        }
+        .world-panel.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+        .panel-content {
+            max-width: 1040px; margin: 0 auto; padding: 140px 40px 100px;
+            width: 100%; position: relative;
+        }
+        .close-panel {
+            position: fixed; top: 40px; right: 40px;
+            background: transparent; border: 1px solid rgba(255,255,255,0.2);
+            color: #fff; width: 44px; height: 44px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 1.1rem; transition: all 0.3s ease;
+            z-index: 60; font-family: var(--font-mono);
+        }
+        .close-panel:hover { background: #fff; color: #000; transform: rotate(90deg); }
+
+        .panel-header {
+            font-family: var(--font-mono); font-size: 0.7rem;
+            letter-spacing: 0.25em; margin-bottom: 20px; opacity: 0.8;
+        }
+        .panel-title {
+            font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 300;
+            letter-spacing: -0.02em; margin-bottom: 40px; line-height: 1.05;
+        }
+        .panel-body {
+            font-size: 1.1rem; line-height: 1.8; color: var(--text-secondary);
+            margin-bottom: 48px; max-width: 750px;
+        }
+        .panel-body p { margin-bottom: 24px; }
+        .panel-body strong { color: #fff; font-weight: 500; }
+
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 28px; background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.15); color: #fff;
+            text-decoration: none; font-family: var(--font-mono); font-size: 0.8rem;
+            letter-spacing: 0.1em; backdrop-filter: blur(5px);
+            transition: all 0.3s ease; cursor: pointer; margin-right: 16px; margin-bottom: 16px;
+        }
+        .btn-primary:hover { background: rgba(255,255,255,0.1); border-color: #fff; transform: translateY(-2px); }
+
+        .card-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px; margin-top: 40px;
+        }
+        .info-card {
+            background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
+            padding: 32px; transition: all 0.3s ease; cursor: default;
+            backdrop-filter: blur(10px);
+        }
+        .info-card:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-4px); background: rgba(255,255,255,0.04); }
+        .info-card h3 { font-size: 1rem; margin-bottom: 16px; color: #fff; font-weight: 500; letter-spacing: 0.05em; }
+        .info-card p { font-size: 0.95rem; color: var(--text-secondary); margin: 0 0 16px 0; line-height: 1.7; }
+        .info-card a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255,255,255,0.3); text-underline-offset: 4px; }
+        .info-card a:hover { text-decoration-color: #fff; }
+
+        /* Typography Overrides */
+        #panel-home .panel-title, #panel-build .panel-title { font-family: var(--font-display); }
+        #panel-research .panel-title, #panel-writing .panel-title, #panel-identity .panel-title, #panel-aura .panel-title { font-family: var(--font-serif); font-weight: 400; }
+
+        /* World Environments */
+        #panel-home { background: radial-gradient(circle at 50% 0%, rgba(192,192,192,0.1), rgba(5,5,5,0.85) 60%); }
+        #panel-build { background: radial-gradient(circle at 30% 20%, rgba(0,255,255,0.08), rgba(5,5,5,0.85) 60%); }
+        #panel-research { background: radial-gradient(circle at 70% 10%, rgba(230,230,250,0.08), rgba(5,5,5,0.85) 60%); }
+        #panel-writing { background: radial-gradient(circle at 50% 30%, rgba(212,175,55,0.08), rgba(20,16,10,0.85) 65%); }
+        #panel-identity { background: radial-gradient(circle at 20% 80%, rgba(139,0,0,0.25), rgba(5,5,5,0.9) 65%); }
+        #panel-aura { background: radial-gradient(circle at 50% 50%, rgba(212,175,55,0.1), rgba(10,10,12,0.9) 65%); }
+
+        .accent-home { color: var(--color-home); }
+        .accent-build { color: var(--color-build); }
+        .accent-research { color: var(--color-research); }
+        .accent-writing { color: var(--color-writing); }
+        .accent-identity { color: var(--color-identity); }
+        .accent-aura { color: var(--color-aura); }
+
+        /* =========================================
+           7. BOOK (WRITING WORLD)
+           ========================================= */
+        .book-scene {
+            perspective: 1600px; width: 320px; height: 440px;
+            margin: 40px auto; position: relative;
+        }
+        .book {
+            position: relative; width: 100%; height: 100%;
+            transform-style: preserve-3d; transition: transform 0.6s var(--ease-cinematic);
+        }
+        .book-page {
+            position: absolute; width: 100%; height: 100%; top: 0; left: 0;
+            transform-origin: left center;
+            transition: transform 0.9s var(--ease-cinematic);
+            background: #fdfbf7; color: #1a1a1a;
+            border-radius: 0 6px 6px 0;
+            box-shadow: inset 4px 0 10px rgba(0,0,0,0.06), 2px 2px 15px rgba(0,0,0,0.35);
+            display: flex; flex-direction: column; padding: 32px;
+            backface-visibility: hidden; cursor: pointer;
+        }
+        .book-page.front-cover {
+            background: linear-gradient(135deg, #111 0%, #1c1408 100%);
+            color: var(--color-writing);
+            justify-content: center; align-items: center; text-align: center;
+            z-index: 10; border: 1px solid rgba(212, 175, 55, 0.35);
+        }
+        .book-page.front-cover h2 { font-family: var(--font-serif); font-size: 1.5rem; letter-spacing: 0.08em; margin-bottom: 12px; font-weight: 500; }
+        .book-page.front-cover p { font-size: 0.9rem; opacity: 0.7; font-style: italic; }
+        .book-page.front-cover .hint { position: absolute; bottom: 32px; font-size: 0.65rem; opacity: 0.5; letter-spacing: 0.2em; }
+
+        .book-page .page-content { height: 100%; display: flex; flex-direction: column; }
+        .book-page .entry-num { font-family: var(--font-mono); font-size: 0.65rem; color: #888; margin-bottom: 16px; letter-spacing: 0.15em; }
+        .book-page h3 { font-family: var(--font-serif); font-size: 1.4rem; margin-bottom: 16px; line-height: 1.3; font-weight: 600; }
+        .book-page .excerpt { font-size: 0.95rem; line-height: 1.65; color: #444; flex-grow: 1; font-style: italic; }
+        .book-page .read-link {
+            font-family: var(--font-mono); font-size: 0.7rem; color: #111;
+            text-decoration: none; border-bottom: 1px solid #111; padding-bottom: 2px;
+            align-self: flex-start; margin-top: 24px; transition: opacity 0.3s;
+            letter-spacing: 0.05em;
+        }
+        .book-page .read-link:hover { opacity: 0.6; }
+        .book-page .page-num { position: absolute; bottom: 24px; right: 32px; font-family: var(--font-mono); font-size: 0.65rem; color: #999; }
+
+        .book-page:nth-child(1) { z-index: 5; }
+        .book-page:nth-child(2) { z-index: 4; }
+        .book-page:nth-child(3) { z-index: 3; }
+        .book-page:nth-child(4) { z-index: 2; }
+        .book-page:nth-child(5) { z-index: 1; background: #1c1408; color: var(--color-writing); }
+
+        .book.flipped-1 .book-page:nth-child(1) { transform: rotateY(-180deg); }
+        .book.flipped-2 .book-page:nth-child(1),
+        .book.flipped-2 .book-page:nth-child(2) { transform: rotateY(-180deg); }
+        .book.flipped-3 .book-page:nth-child(1),
+        .book.flipped-3 .book-page:nth-child(2),
+        .book.flipped-3 .book-page:nth-child(3) { transform: rotateY(-180deg); }
+        .book.flipped-4 .book-page:nth-child(1),
+        .book.flipped-4 .book-page:nth-child(2),
+        .book.flipped-4 .book-page:nth-child(3),
+        .book.flipped-4 .book-page:nth-child(4) { transform: rotateY(-180deg); }
+
+        /* =========================================
+           8. SCROLLBAR & UTILITIES
+           ========================================= */
+        .world-panel::-webkit-scrollbar { width: 6px; }
+        .world-panel::-webkit-scrollbar-track { background: transparent; }
+        .world-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+        
+        .tag {
+            display: inline-block; padding: 4px 10px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); font-family: var(--font-mono);
+            font-size: 0.6rem; letter-spacing: 0.06em; margin-right: 8px; margin-bottom: 8px;
+        }
+
+        .no-webgl #canvas-container { display: none; }
+        body.no-webgl { background: radial-gradient(circle at 50% 30%, #0d0d12, #000 70%); }
+
+        @media (max-width: 768px) {
+            .hud-top { flex-direction: column; gap: 16px; font-size: 0.65rem; }
+            .panel-content { padding: 100px 22px 60px; }
+            .book-scene { width: 270px; height: 380px; }
+            .cursor-dot, .cursor-outline { display: none; }
+            .hud-bottom { font-size: 0.55rem; bottom: 24px; left: 22px; }
+            #panel-identity .panel-body, #panel-research .panel-body { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body data-world="nexus">
+
+    <!-- WORLD-AWARE CURSOR -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <!-- 3D CANVAS -->
+    <div id="canvas-container"></div>
+
+    <!-- CINEMATIC INTRO -->
+    <div id="intro-overlay">
+        <div class="intro-text" id="subtitle-1">Curiosity is my operating system.</div>
+        <div class="intro-text" id="subtitle-2">Six worlds. One interconnected system.</div>
+        <div class="intro-text" id="subtitle-3">Welcome to NAIYYA.OS.</div>
+        <button class="skip-btn interactive-element" onclick="skipIntro()">SKIP INTRO [ESC]</button>
+    </div>
+
+    <!-- TRANSITION OVERLAY -->
+    <div id="transition-overlay">
+        <div class="orbit-container">
+            <div class="orbit-point point-a"></div>
+            <div class="orbit-point point-b"></div>
+            <div class="merge-flash"></div>
+            <div class="shockwave"></div>
+        </div>
+        <div class="circular-text">TRANSITING TO <span id="transit-world-name">BUILD</span></div>
+    </div>
+
+    <!-- NEXUS HUD -->
+    <div id="nexus-hud">
+        <div class="hud-top">
+            <div class="hud-nav">
+                <a class="interactive-element" onclick="returnToNexus()">[N.] NAIYYA.OS</a>
+                <a class="interactive-element" onclick="navigateToWorld('home')">HOME</a>
+                <a class="interactive-element" onclick="navigateToWorld('build')">BUILD</a>
+                <a class="interactive-element" onclick="navigateToWorld('research')">RESEARCH</a>
+                <a class="interactive-element" onclick="navigateToWorld('writing')">WRITING</a>
+                <a class="interactive-element" onclick="navigateToWorld('identity')">IDENTITY</a>
+                <a class="interactive-element" onclick="navigateToWorld('aura')">AURA</a>
+            </div>
+            <div>LOCAL-FIRST MEMORY · ZERO EXTERNAL TRACKING</div>
+        </div>
+        <div class="hud-bottom">
+            KERNEL v2026.4 // DRAG TO ORBIT · CLICK CLUSTER TO ENTER
+        </div>
+    </div>
+
+    <!-- ============ WORLD PANELS ============ -->
+
+    <!-- 01 HOME -->
+    <div id="panel-home" class="world-panel" data-world="home">
+        <button class="close-panel interactive-element" onclick="returnToNexus()" aria-label="Close panel">✕</button>
+        <div class="panel-content">
+            <div class="panel-header accent-home">COMMAND CENTER // WORLD 01 OF 06</div>
+            <h1 class="panel-title">Naiyya Thapa.<br><span class="accent-home">Builder. Researcher. Writer.</span></h1>
+            <div class="panel-body">
+                <p>Curiosity is my operating system.</p>
+                <p>I build products, question intelligent systems, and write essays across six distinct digital worlds. This environment is a spatial representation of how I think, plan, and evolve.</p>
+                <p>Each world is a facet of a single practice: making ideas tangible, testing assumptions, and communicating clearly. The constellation you see behind this panel is not decoration—it is a map of my work.</p>
+            </div>
+            <div>
+                <a class="btn-primary interactive-element" onclick="navigateToWorld('build')">ENTER THE LAB ↗</a>
+                <a class="btn-primary interactive-element" onclick="navigateToWorld('research')">RESEARCH LAB ↗</a>
+            </div>
+            <div class="card-grid" style="margin-top: 64px;">
+                <div class="info-card">
+                    <h3>ACTIVE MODE</h3>
+                    <p>Local-first 3D constellation. Drag to orbit. Select nodes to inspect. No analytics, no tracking, no external calls beyond the libraries that render this page.</p>
+                </div>
+                <div class="info-card">
+                    <h3>LIVING SYSTEM STATE</h3>
+                    <p>Each world shifts palette, atmosphere, cursor behavior, and focus. The cursor adapts: circular in the Nexus, squared in Writing, enlarged in Build.</p>
+                </div>
+                <div class="info-card">
+                    <h3>WHAT THIS IS</h3>
+                    <p>A portfolio, a thinking space, and a small piece of software craft. Built with Three.js, GSAP, and a lot of attention to the quiet details.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 02 BUILD -->
+    <div id="panel-build" class="world-panel" data-world="build">
+        <button class="close-panel interactive-element" onclick="returnToNexus()">✕</button>
+        <div class="panel-content">
+            <div class="panel-header accent-build">THE CREATION LAB // WORLD 02 OF 06</div>
+            <h1 class="panel-title">Make the idea work<br><span class="accent-build">in the real world.</span></h1>
+            <div class="panel-body">
+                <p>Building at the intersection of software, AI, and human-centred design—with honest framing and clear evaluation.</p>
+                <p><strong>SubtleSense:</strong> A quiet reading of the emotions you seldom name aloud. Spoken, felt, and unsaid. Encrypted, analysed, and discarded in 60 seconds. The goal is not surveillance; it is self-understanding with a hard privacy boundary. Launched on Product Hunt, it has reached <strong>700+ users</strong> and claims <strong>90% accuracy</strong> for detecting suppressed emotions—versus a 65% SOTA baseline.</p>
+                <p>Every project here starts with a question and ends with a working artifact—not a pitch deck.</p>
+            </div>
+            <div>
+                <a href="https://subtlesense.lovable.app" target="_blank" class="btn-primary interactive-element">OPEN SUBTLESENSE ↗</a>
+                <a href="https://github.com/jiwoo7" target="_blank" class="btn-primary interactive-element">GITHUB ↗</a>
+            </div>
+            <div class="card-grid">
+                <div class="info-card">
+                    <h3>01 // SUBTLESENSE</h3>
+                    <p>AI reading of what you didn't say. Multi-pass emotion detection with privacy-first architecture. Micro-expression analysis (gaze aversion + timing cues) and moodboard PDF insights. Built with React, TypeScript, Tailwind, Supabase, and Google Gemini for multimodal analysis—all client-side processing for privacy.</p>
+                    <p style="margin-top: 12px;"><span class="tag">90% ACCURACY</span><span class="tag">700+ USERS</span><span class="tag">PRODUCT HUNT</span></p>
+                </div>
+                <div class="info-card">
+                    <h3>02 // SYSTEMS TUNER</h3>
+                    <p>Prototype Budget & Latency Simulator.<br><span class="tag">LATENCY BUDGET: 180ms</span><span class="tag">REFLECTION DEPTH: MEDIUM</span></p>
+                </div>
+                <div class="info-card">
+                    <h3>03 // RESEARCH → PRODUCT</h3>
+                    <p>SubtleSense began as a web app on Lovable.dev, then converted to Android via Median.co. The architecture choices are deliberate: on-device inference, client-side storage, and a 60-second data lifecycle.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 03 RESEARCH -->
+    <div id="panel-research" class="world-panel" data-world="research">
+        <button class="close-panel interactive-element" onclick="returnToNexus()">✕</button>
+        <div class="panel-content">
+            <div class="panel-header accent-research">THE OBSERVATORY // WORLD 03 OF 06</div>
+            <h1 class="panel-title">Question the system.<br><span class="accent-research">Test the claim.</span></h1>
+            <div class="panel-body">
+                <p>Investigating how AI systems interpret human signals, where assumptions originate, and how claims hold up across contexts.</p>
+                <p>My research focuses on affective computing—the intersection of emotion, AI, and human context. I am particularly interested in how emotion inference models generalize (or fail to generalize) across diverse cultural expressions, neurodivergence, and real-world conditions.</p>
+            </div>
+            <div>
+                <a href="https://doi.org/10.5281/zenodo.20782475" target="_blank" class="btn-primary interactive-element">OPEN ZENODO RECORD ↗</a>
+                <a href="https://naiyyathapa.substack.com/" target="_blank" class="btn-primary interactive-element">RESEARCH WRITING ↗</a>
+            </div>
+            <div class="card-grid">
+                <div class="info-card">
+                    <h3>01 / AFFECTIVE COMPUTING</h3>
+                    <p><strong>Q:</strong> Do emotion inference models generalize fairly across diverse cultural expressions?<br><br>
+                    <strong>Why It Matters:</strong> Cultural variation, neurodivergence, medication effects, lighting, noise, and short captures can shift baselines or degrade readings.<br><br>
+                    <span class="tag">FAIRNESS</span><span class="tag">EVALUATION</span><span class="tag">ZENODO</span></p>
+                </div>
+                <div class="info-card">
+                    <h3>02 / SYSTEMS & DEPLOYMENT</h3>
+                    <p><strong>Q:</strong> How do latency and resource limits shape responsible system architecture?<br><br>
+                    <strong>Why It Matters:</strong> Real-world tools live inside physical and privacy boundaries. Architectural trade-offs vary by workload and hardware target.<br><br>
+                    <span class="tag">EFFICIENCY</span><span class="tag">ON-DEVICE AI</span><span class="tag">SYSTEMS</span></p>
+                </div>
+                <div class="info-card">
+                    <h3>03 / ALGORITHMIC BIAS</h3>
+                    <p><strong>Q:</strong> How does algorithmic bias manifest in low-bandwidth emotion recognition?<br><br>
+                    <strong>Why It Matters:</strong> Models trained on narrow datasets fail silently for underrepresented groups. I am preparing a paper on this topic for IEEE review.<br><br>
+                    <span class="tag">BIAS</span><span class="tag">LOW-BANDWIDTH</span><span class="tag">IEEE (SUBMITTED)</span></p>
+                </div>
+            </div>
+            
+            <!-- Synthesis Lab Game Representation -->
+            <div class="info-card" style="margin-top: 32px; border-color: var(--color-research);">
+                <h3>SYNTHESIS LAB</h3>
+                <p style="margin-bottom: 16px;">Drag two topics into the core to ignite a new research thesis.</p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <span class="tag interactive-element" style="cursor: pointer;">Cultural Bias</span>
+                    <span class="tag interactive-element" style="cursor: pointer;">Latency Limits</span>
+                    <span class="tag interactive-element" style="cursor: pointer;">Neurodivergence</span>
+                    <span class="tag interactive-element" style="cursor: pointer;">Edge Compute</span>
+                </div>
+                <div style="margin-top: 16px; padding: 12px; background: rgba(230, 230, 250, 0.05); border: 1px dashed rgba(230, 230, 250, 0.3); font-family: var(--font-mono); font-size: 0.8rem; color: var(--color-research);">
+                    FUSION CORE: DISCOVERED 0 / 6
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 04 WRITING -->
+    <div id="panel-writing" class="world-panel" data-world="writing">
+        <button class="close-panel interactive-element" onclick="returnToNexus()">✕</button>
+        <div class="panel-content" style="text-align: center;">
+            <div class="panel-header accent-writing">THE PRESS & ARCHIVE // WORLD 04 OF 06</div>
+            <h1 class="panel-title" style="margin: 0 auto 16px;">Some ideas need<br><span class="accent-writing">room to breathe.</span></h1>
+            <p style="color: var(--text-secondary); max-width: 500px; margin: 0 auto 40px; font-size: 1rem;">Longer thoughts, sharper questions, and essays on Substack that don't fit inside code or abstracts. I also write on Medium under "Dented Feels" about Emotion AI, dopamine, and wearables.</p>
+            
+            <!-- 3D Interactive Book -->
+            <div class="book-scene interactive-element">
+                <div class="book" id="writing-book">
+                    <div class="book-page front-cover" onclick="flipPage(1)">
+                        <h2>NAIYYA THAPA</h2>
+                        <p>Thinking in public.</p>
+                        <span class="hint">Click to open</span>
+                    </div>
+                    <div class="book-page" onclick="flipPage(2)">
+                        <div class="page-content">
+                            <div class="entry-num">ENTRY 01</div>
+                            <h3>Emotional Granularity</h3>
+                            <p class="excerpt">How to name your feelings when “fine” is the only word available. Distinguishing between emotions with greater precision.</p>
+                            <a href="https://naiyyathapa.substack.com/" target="_blank" class="read-link">READ FULL ESSAY ↗</a>
+                            <div class="page-num">01</div>
+                        </div>
+                    </div>
+                    <div class="book-page" onclick="flipPage(3)">
+                        <div class="page-content">
+                            <div class="entry-num">ENTRY 02</div>
+                            <h3>The Computational Fallacy</h3>
+                            <p class="excerpt">On the limits of commercial emotion tracking and human affect. Why context matters more than raw signal.</p>
+                            <a href="https://naiyyathapa.substack.com/" target="_blank" class="read-link">READ FULL ESSAY ↗</a>
+                            <div class="page-num">02</div>
+                        </div>
+                    </div>
+                    <div class="book-page" onclick="flipPage(4)">
+                        <div class="page-content">
+                            <div class="entry-num">ENTRY 03</div>
+                            <h3>Become a Polymath</h3>
+                            <p class="excerpt">Developing breadth alongside meaningful depth. Or stay replaceable.</p>
+                            <a href="https://naiyyathapa.substack.com/" target="_blank" class="read-link">READ FULL ESSAY ↗</a>
+                            <div class="page-num">03</div>
+                        </div>
+                    </div>
+                    <div class="book-page" onclick="resetBook()">
+                        <div class="page-content" style="justify-content: center; align-items: center; text-align: center;">
+                            <h3>ARCHIVE</h3>
+                            <p class="excerpt" style="margin: 24px 0;">Browse the full collection of essays, ideas, and inquiries.</p>
+                            <a href="https://naiyyathapa.substack.com/archive" target="_blank" class="read-link">BROWSE FULL ARCHIVE ↗</a>
+                            <span class="hint" style="position: absolute; bottom: 32px; font-size: 0.7rem; color: #888;">Click to close</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 05 IDENTITY -->
+    <div id="panel-identity" class="world-panel" data-world="identity">
+        <button class="close-panel interactive-element" onclick="returnToNexus()">✕</button>
+        <div class="panel-content">
+            <div class="panel-header accent-identity">THE PERSON BEHIND THE WORK // WORLD 05 OF 06</div>
+            <h1 class="panel-title">Still learning.<br><span class="accent-identity">Still building.</span></h1>
+            <div class="panel-body">
+                <p>Student, independent builder, and researcher focused on AI, computer engineering, human-centred design, and entrepreneurship.</p>
+                <p><strong>Curiosity · Discipline.</strong> Select a prompt to explore how I approach problems.</p>
+            </div>
+            <div>
+                <a href="https://www.linkedin.com/in/naiyya-thapa/" target="_blank" class="btn-primary interactive-element">LINKEDIN ↗</a>
+                <a href="https://github.com/jiwoo7" target="_blank" class="btn-primary interactive-element">GITHUB ↗</a>
+            </div>
+            <div class="card-grid">
+                <div class="info-card">
+                    <h3>PRODUCT</h3>
+                    <p>Shipping tools that respect user autonomy and cognitive load.</p>
+                </div>
+                <div class="info-card">
+                    <h3>RESEARCH</h3>
+                    <p>Questioning the baseline assumptions of affective computing.</p>
+                </div>
+                <div class="info-card">
+                    <h3>COMMUNITY</h3>
+                    <p>Building small peer groups focused on long-term craft.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 06 AURA -->
+    <div id="panel-aura" class="world-panel" data-world="aura">
+        <button class="close-panel interactive-element" onclick="returnToNexus()">✕</button>
+        <div class="panel-content">
+            <div class="panel-header accent-aura">AURA PANTHEON // WORLD 06 OF 06</div>
+            <h1 class="panel-title">A future<br><span class="accent-aura">still unwritten.</span></h1>
+            <div class="panel-body">
+                <p>A space for ambition, creation, and intellectual independence—still unfolding. Exploratory & Unfinished.</p>
+                <p><strong>Open Question:</strong> What becomes possible when builders prioritize intellectual independence, clarity of thought, and long-term craft?</p>
+            </div>
+            <div class="card-grid">
+                <div class="info-card">
+                    <h3>CONCEPT 01: Epistemic Interfaces</h3>
+                    <p>Interfaces that show uncertainty bounds alongside AI outputs. <span class="tag">CONCEPT ONLY</span></p>
+                </div>
+                <div class="info-card">
+                    <h3>CONCEPT 02: Personal Knowledge OS</h3>
+                    <p>Spatial connections across notes, essays, and prototypes. <span class="tag">CONCEPT ONLY</span></p>
+                </div>
+                <div class="info-card">
+                    <h3>CONCEPT 03: Polymath Guilds</h3>
+                    <p>Small peer groups building across engineering and philosophy. <span class="tag">CONCEPT ONLY</span></p>
+                </div>
+            </div>
+            <div style="margin-top: 48px; padding: 24px; background: rgba(212, 175, 55, 0.05); border: 1px solid rgba(212, 175, 55, 0.2);">
+                <h3 style="font-size: 1rem; margin-bottom: 12px; color: var(--color-aura);">IDEA CHAMBER · QUESTION 01 / 04</h3>
+                <p style="font-size: 1.1rem; margin-bottom: 16px;">What should intelligence mean beyond computation?</p>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 16px;">Saved only in your browser—never sent anywhere.</p>
+                <button class="btn-primary interactive-element" style="border-color: var(--color-aura); color: var(--color-aura);">SAVE LOCALLY & COPY ↗</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================
+        // 1. CORE STATE & CONFIGURATION
+        // =========================================
+        const state = {
+            activeWorld: 'nexus',
+            isIntroComplete: false,
+            morphProgress: 0,
+            cameraTarget: new THREE.Vector3(0, 0, 15),
+            isTransitioning: false
+        };
+
+        const worldColors = {
+            nexus: '#ffffff',
+            home: '#C0C0C0',
+            build: '#00FFFF',
+            research: '#E6E6FA',
+            writing: '#FFFFF0',
+            identity: '#8B0000',
+            aura: '#D4AF37'
+        };
+
+        const worlds3D = [
+            { name: 'home', color: new THREE.Color(0xC0C0C0), pos: new THREE.Vector3(0, 6, 0) },
+            { name: 'build', color: new THREE.Color(0x00FFFF), pos: new THREE.Vector3(7, 2, -5) },
+            { name: 'research', color: new THREE.Color(0xE6E6FA), pos: new THREE.Vector3(-7, 2, -5) },
+            { name: 'writing', color: new THREE.Color(0xFFFFF0), pos: new THREE.Vector3(6, -4, 4) },
+            { name: 'identity', color: new THREE.Color(0x8B0000), pos: new THREE.Vector3(-6, -4, 4) },
+            { name: 'aura', color: new THREE.Color(0xD4AF37), pos: new THREE.Vector3(0, -6, -3) }
+        ];
+
+        // =========================================
+        // 2. WEBGL DETECTION
+        // =========================================
+        let webglSupported = false;
+        let particles, material, renderer, camera, scene, linesGroup;
+
+        try {
+            const canvas = document.createElement('canvas');
+            const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+            webglSupported = !!gl;
+        } catch (e) { webglSupported = false; }
+
+        if (!webglSupported) {
+            document.body.classList.add('no-webgl');
+        }
+
+        // =========================================
+        // 3. CURSOR ENGINE
+        // =========================================
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            if (window.innerWidth <= 768) return;
+            cursorDot.style.left = e.clientX + 'px';
+            cursorDot.style.top = e.clientY + 'px';
+            gsap.to(cursorOutline, { x: e.clientX, y: e.clientY, duration: 0.15, ease: 'power2.out' });
+        });
+
+        function setCursorWorld(world) {
+            state.activeWorld = world;
+            document.body.setAttribute('data-world', world);
+            const color = worldColors[world] || '#ffffff';
+            cursorOutline.style.borderColor = color;
+            cursorDot.style.backgroundColor = color;
+            
+            if (world === 'build') {
+                gsap.to(cursorOutline, { width: 50, height: 50, duration: 0.3 });
+            } else if (world === 'writing') {
+                gsap.to(cursorOutline, { width: 60, height: 60, borderRadius: '4px', duration: 0.3 });
+            } else {
+                gsap.to(cursorOutline, { width: 40, height: 40, borderRadius: '50%', duration: 0.3 });
+            }
+        }
+
+        function addHoverListeners() {
+            document.querySelectorAll('.interactive-element, a, button').forEach(el => {
+                el.addEventListener('mouseenter', () => document.body.classList.add('hovering-interactive'));
+                el.addEventListener('mouseleave', () => document.body.classList.remove('hovering-interactive'));
+            });
+        }
+
+        // =========================================
+        // 4. CINEMATIC 3D ENGINE (Spiral -> Silhouette -> Constellation)
+        // =========================================
+        if (webglSupported) {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x050505, 0.02);
+
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 25; // Start further back for the spiral
+            state.cameraTarget.set(0, 0, 25);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            const particleCount = 8000; // More particles for better visuals
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const targetPositions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+
+            // --- PHASE 1: THE SPIRAL (Beautiful glowing vortex) ---
+            for (let i = 0; i < particleCount; i++) {
+                // Spiral math
+                const t = i / particleCount;
+                const angle = t * Math.PI * 30; // Tightly wound
+                const radius = 2 + t * 15;
+                const x = Math.cos(angle) * radius;
+                const y = (Math.random() - 0.5) * 10 + (t * 10); // Random height offset
+                const z = Math.sin(angle) * radius;
+                
+                positions[i * 3] = x;
+                positions[i * 3 + 1] = y;
+                positions[i * 3 + 2] = z;
+                
+                // Rainbow / Neon colors for the spiral
+                const color = new THREE.Color().setHSL(t, 0.8, 0.6);
+                colors[i * 3] = color.r;
+                colors[i * 3 + 1] = color.g;
+                colors[i * 3 + 2] = color.b;
+            }
+
+            // --- PHASE 2: HUMAN SILHOUETTE ---
+            const silhouettePositions = new Float32Array(particleCount * 3);
+            for (let i = 0; i < particleCount; i++) {
+                let x, y, z;
+                const rand = Math.random();
+                if (rand < 0.15) { // Head
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos((Math.random() * 2) - 1);
+                    const r = 1.2 + Math.random() * 0.8;
+                    x = r * Math.sin(phi) * Math.cos(theta);
+                    y = 2.5 + r * Math.cos(phi) * 0.8;
+                    z = r * Math.sin(phi) * Math.sin(theta) * 0.6;
+                } else if (rand < 0.35) { // Shoulders
+                    const theta = Math.random() * Math.PI * 2;
+                    const r = 1.8 + Math.random() * 1.2;
+                    x = r * Math.cos(theta);
+                    y = 1.2 + Math.random() * 1.0;
+                    z = r * Math.sin(theta) * 0.4;
+                } else { // Body
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos((Math.random() * 2) - 1);
+                    const r = 2.0 + Math.random() * 1.5;
+                    x = r * Math.sin(phi) * Math.cos(theta) * 0.7;
+                    y = -0.5 + r * Math.cos(phi) * 0.8;
+                    z = r * Math.sin(phi) * Math.sin(theta) * 0.5;
+                }
+                silhouettePositions[i * 3] = x;
+                silhouettePositions[i * 3 + 1] = y;
+                silhouettePositions[i * 3 + 2] = z;
+            }
+
+            // --- PHASE 3: CONSTELLATION TARGETS ---
+            let pIndex = 0;
+            const particlesPerWorld = Math.floor(particleCount / 6);
+            for (let w = 0; w < 6; w++) {
+                const world = worlds3D[w];
+                for (let i = 0; i < particlesPerWorld; i++) {
+                    if (pIndex >= particleCount) break;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos((Math.random() * 2) - 1);
+                    const r = 1.5 + Math.random() * 3; // Slightly larger clusters
+                    
+                    targetPositions[pIndex * 3] = world.pos.x + (r * Math.sin(phi) * Math.cos(theta));
+                    targetPositions[pIndex * 3 + 1] = world.pos.y + (r * Math.sin(phi) * Math.sin(theta));
+                    targetPositions[pIndex * 3 + 2] = world.pos.z + (r * Math.cos(phi));
+                    
+                    // Set final colors to the world colors
+                    colors[pIndex * 3] = world.color.r;
+                    colors[pIndex * 3 + 1] = world.color.g;
+                    colors[pIndex * 3 + 2] = world.color.b;
+                    pIndex++;
+                }
+            }
+
+            // Set attributes
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('silhouettePosition', new THREE.BufferAttribute(silhouettePositions, 3));
+            geometry.setAttribute('targetPosition', new THREE.BufferAttribute(targetPositions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            material = new THREE.ShaderMaterial({
+                uniforms: {
+                    uTime: { value: 0 },
+                    uMorph: { value: 0 },
+                    uSilhouette: { value: 0 },
+                    uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) }
+                },
+                vertexShader: `
+                    uniform float uTime;
+                    uniform float uMorph;
+                    uniform float uSilhouette;
+                    uniform float uPixelRatio;
+                    attribute vec3 silhouettePosition;
+                    attribute vec3 targetPosition;
+                    attribute vec3 color;
+                    varying vec3 vColor;
+                    varying float vAlpha;
+                    
+                    // Simple noise for sparkle
+                    float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 45.543))) * 43758.5453); }
+                    
+                    void main() {
+                        vColor = color;
+                        
+                        // Morphing logic: Spiral -> Silhouette -> Constellation
+                        vec3 pos1 = mix(position, silhouettePosition, smoothstep(0.0, 0.5, uMorph));
+                        vec3 finalPos = mix(pos1, targetPosition, smoothstep(0.5, 1.0, uMorph));
+                        
+                        // Organic movement (breathing)
+                        float noise = hash(pos1 + uTime * 0.5) * 0.2;
+                        finalPos += vec3(noise);
+                        
+                        vec4 mvPosition = modelViewMatrix * vec4(finalPos, 1.0);
+                        gl_Position = projectionMatrix * mvPosition;
+                        
+                        // Size with sparkle
+                        float sparkle = 1.0 + sin(uTime * 5.0 + hash(finalPos) * 10.0) * 0.5;
+                        gl_PointSize = (3.5 * uPixelRatio * sparkle) * (20.0 / -mvPosition.z);
+                        
+                        vec2 coord = gl_PointCoord - vec2(0.5);
+                        vAlpha = 1.0 - smoothstep(0.3, 0.5, length(coord));
+                    }
+                `,
+                fragmentShader: `
+                    varying vec3 vColor;
+                    varying float vAlpha;
+                    void main() {
+                        if (vAlpha < 0.1) discard;
+                        // Add some brightness to the center
+                        gl_FragColor = vec4(vColor, vAlpha * 0.9);
+                    }
+                `,
+                transparent: true,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+
+            particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            // --- ADD NEURAL CONNECTIONS (LINES) ---
+            const lineMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.15 });
+            const lineGeometry = new THREE.BufferGeometry();
+            const linePositions = [];
+            // Connect the 6 world centers to form a network
+            const connections = [
+                [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], // Outer ring
+                [0, 2], [0, 3], [1, 3], [1, 4], [2, 5] // Cross connections
+            ];
+            
+            connections.forEach(pair => {
+                const p1 = worlds3D[pair[0]].pos;
+                const p2 = worlds3D[pair[1]].pos;
+                linePositions.push(p1.x, p1.y, p1.z);
+                linePositions.push(p2.x, p2.y, p2.z);
+            });
+            
+            lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+            linesGroup = new THREE.LineSegments(lineGeometry, lineMaterial);
+            // Start hidden, fade in after morph
+            linesGroup.material.opacity = 0; 
+            scene.add(linesGroup);
+
+            // Mouse Interaction
+            let mouseX = 0, mouseY = 0;
+            window.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX - window.innerWidth / 2) * 0.0005;
+                mouseY = (e.clientY - window.innerHeight / 2) * 0.0005;
+            });
+
+            // Click to navigate
+            const raycaster = new THREE.Raycaster();
+            const mouse = new THREE.Vector2();
+            window.addEventListener('click', (e) => {
+                if (!state.isIntroComplete || state.activeWorld !== 'nexus' || state.isTransitioning) return;
+                if (e.target.closest('.hud-nav') || e.target.closest('.skip-btn')) return;
+                if (e.target.closest('.world-panel')) return; // Don't trigger if clicking inside a panel
+                
+                mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                raycaster.setFromCamera(mouse, camera);
+                
+                const intersects = raycaster.intersectObject(particles);
+                if (intersects.length > 0) {
+                    const point = intersects[0].point;
+                    let closest = null, minDist = Infinity;
+                    worlds3D.forEach((w, idx) => {
+                        const dist = point.distanceTo(w.pos);
+                        if (dist < minDist) { minDist = dist; closest = idx; }
+                    });
+                    if (closest !== null && minDist < 8) {
+                        navigateToWorld(worlds3D[closest].name);
+                    }
+                }
+            });
+
+            // Render Loop
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                if (state.isIntroComplete && state.activeWorld === 'nexus') {
+                    // Gentle rotation for the whole system
+                    particles.rotation.y += 0.001;
+                    particles.rotation.x += (mouseY - particles.rotation.x) * 0.02;
+                    particles.rotation.y += (mouseX - particles.rotation.y) * 0.02;
+                    
+                    if (linesGroup) {
+                        linesGroup.rotation.y += 0.001;
+                        linesGroup.rotation.x += (mouseY - linesGroup.rotation.x) * 0.02;
+                        linesGroup.rotation.y += (mouseX - linesGroup.rotation.y) * 0.02;
+                    }
+                }
+
+                // Morph Animation
+                if (state.morphProgress < 1) {
+                    state.morphProgress += 0.003; // Slow, cinematic morph
+                    if (state.morphProgress > 1) state.morphProgress = 1;
+                    material.uniforms.uMorph.value = state.morphProgress;
+                    
+                    // Fade in the lines when we reach constellation phase (morph > 0.7)
+                    if (state.morphProgress > 0.7 && linesGroup) {
+                        linesGroup.material.opacity = (state.morphProgress - 0.7) * 3.33; // Max opacity ~0.15
+                    }
+                }
+
+                material.uniforms.uTime.value += 0.01;
+                camera.position.lerp(state.cameraTarget, 0.03); // Smooth camera
+                camera.lookAt(0, 0, 0);
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        // =========================================
+        // 5. CINEMATIC INTRO
+        // =========================================
+        function startIntro() {
+            // Smooth camera pull back during intro
+            gsap.to(state.cameraTarget, { z: 15, duration: 8, ease: 'power2.inOut' });
+            
+            const tl = gsap.timeline();
+            tl.to("#subtitle-1", { opacity: 1, y: 0, duration: 1, delay: 0.5 })
+              .to("#subtitle-1", { opacity: 0, y: -20, duration: 0.6 }, "+=1.5")
+              .to("#subtitle-2", { opacity: 1, y: 0, duration: 1 })
+              .to("#subtitle-2", { opacity: 0, y: -20, duration: 0.6 }, "+=1.5")
+              .to("#subtitle-3", { opacity: 1, y: 0, duration: 1 })
+              .to("#subtitle-3", { opacity: 0, y: -20, duration: 0.6 }, "+=1.5");
+            
+            // Trigger the morph sequence during the text
+            tl.call(() => { 
+                state.morphProgress = 0.01; // Start morphing
+            }, null, 1.5);
+            
+            // End intro
+            tl.to("#intro-overlay", { opacity: 0, duration: 1.2, onComplete: () => {
+                document.getElementById('intro-overlay').style.display = 'none';
+                document.getElementById('nexus-hud').classList.add('active');
+                state.isIntroComplete = true;
+                
+                // --- LAND ON HOMEPAGE ---
+                // Instead of leaving the user on a blank nexus, we automatically open the Home panel
+                setTimeout(() => {
+                    navigateToWorld('home');
+                }, 800);
+                
+            }}, "+=0.5");
+        }
+
+        function skipIntro() {
+            gsap.killTweensOf("*");
+            gsap.to("#intro-overlay", { opacity: 0, duration: 0.5, onComplete: () => {
+                document.getElementById('intro-overlay').style.display = 'none';
+                document.getElementById('nexus-hud').classList.add('active');
+                state.isIntroComplete = true;
+                state.morphProgress = 1;
+                if (material) material.uniforms.uMorph.value = 1;
+                if (linesGroup) linesGroup.material.opacity = 0.15;
+                
+                // Land on Home page
+                setTimeout(() => {
+                    navigateToWorld('home');
+                }, 500);
+            }});
+        }
+
+        // =========================================
+        // 6. CINEMATIC TRANSITIONS
+        // =========================================
+        function triggerTransition(source, dest, callback) {
+            if (state.isTransitioning) return;
+            state.isTransitioning = true;
+
+            const overlay = document.getElementById('transition-overlay');
+            const pointA = document.querySelector('.point-a');
+            const pointB = document.querySelector('.point-b');
+            const flash = document.querySelector('.merge-flash');
+            const shockwave = document.querySelector('.shockwave');
+            const text = document.getElementById('transit-world-name');
+            
+            document.documentElement.style.setProperty('--color-source', worldColors[source]);
+            document.documentElement.style.setProperty('--color-dest', worldColors[dest]);
+            text.textContent = dest.toUpperCase();
+            
+            overlay.classList.add('active');
+            
+            // The cinematic sequence (~3s)
+            const tl = gsap.timeline({ onComplete: () => {
+                overlay.classList.remove('active');
+                gsap.set([pointA, pointB, flash, shockwave], { clearProps: 'all' });
+                state.isTransitioning = false;
+                if (callback) callback();
+            }});
+            
+            // Points emerge from sides
+            gsap.set(pointA, { x: -100, opacity: 0 });
+            gsap.set(pointB, { x: 100, opacity: 0 });
+            
+            tl.to([pointA, pointB], { opacity: 1, duration: 0.4 })
+              .to(pointA, { x: 30, duration: 1.2, ease: 'power2.inOut' }, "+=0.2")
+              .to(pointB, { x: -30, duration: 1.2, ease: 'power2.inOut' }, "<")
+              .to(pointA, { x: 0, duration: 0.6, ease: 'power3.in' })
+              .to(pointB, { x: 0, duration: 0.6, ease: 'power3.in' }, "<")
+              .to(flash, { opacity: 1, scale: 200, duration: 0.8, ease: 'power2.out' })
+              .to(shockwave, { opacity: 0.8, scale: 400, duration: 0.9, ease: 'power2.out' }, '-=0.6')
+              .to(flash, { opacity: 0, duration: 0.5 }, '-=0.5')
+              .to(shockwave, { opacity: 0, duration: 0.5 }, '-=0.5');
+        }
+
+        function navigateToWorld(worldName) {
+            if (state.activeWorld === worldName || state.isTransitioning) return;
+            const source = state.activeWorld;
+            
+            triggerTransition(source, worldName, () => {
+                state.activeWorld = worldName;
+                setCursorWorld(worldName);
+                
+                // Ensure panel is visible
+                document.querySelectorAll('.world-panel').forEach(p => p.classList.remove('active'));
+                document.getElementById(`panel-${worldName}`).classList.add('active');
+                
+                // Move camera to focus on the active world's cluster
+                const worldData = worlds3D.find(w => w.name === worldName);
+                if (worldData && webglSupported) {
+                    // Pull camera back a bit so the panel isn't too claustrophobic
+                    state.cameraTarget.copy(worldData.pos).multiplyScalar(0.5).add(new THREE.Vector3(0, 0, 12));
+                }
+            });
+        }
+
+        function returnToNexus() {
+            if (state.activeWorld === 'nexus' || state.isTransitioning) return;
+            const source = state.activeWorld;
+            
+            // Hide panels immediately as transition starts
+            document.querySelectorAll('.world-panel').forEach(p => p.classList.remove('active'));
+            resetBook();
+            
+            triggerTransition(source, 'nexus', () => {
+                state.activeWorld = 'nexus';
+                setCursorWorld('nexus');
+                state.cameraTarget.set(0, 0, 15);
+            });
+        }
+
+        // =========================================
+        // 7. BOOK INTERACTION
+        // =========================================
+        function flipPage(pageNum) {
+            const book = document.getElementById('writing-book');
+            book.classList.add(`flipped-${pageNum}`);
+        }
+        function resetBook() {
+            const book = document.getElementById('writing-book');
+            if (book) book.className = 'book';
+        }
+
+        // =========================================
+        // 8. KEYBOARD & MISC
+        // =========================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!state.isIntroComplete) {
+                    skipIntro();
+                } else if (state.activeWorld !== 'nexus') {
+                    returnToNexus();
+                }
+            }
+        });
+
+        // Synthesis Lab visual feedback
+        document.querySelectorAll('.tag.interactive-element').forEach(tag => {
+            tag.addEventListener('click', function() {
+                this.style.background = 'rgba(230, 230, 250, 0.2)';
+                this.style.borderColor = 'var(--color-research)';
+                const fusionCore = document.querySelector('.info-card[style*="border-color: var(--color-research);"] div[style*="FUSION CORE"]');
+                if (fusionCore) {
+                    const current = fusionCore.textContent.match(/\d+/);
+                    if (current) {
+                        const count = Math.min(parseInt(current[0]) + 1, 6);
+                        fusionCore.textContent = `FUSION CORE: DISCOVERED ${count} / 6`;
+                    }
+                }
+            });
+        });
+
+        // Idea Chamber Local Storage
+        document.querySelector('#panel-aura .btn-primary').addEventListener('click', function() {
+            const question = "What should intelligence mean beyond computation?";
+            try {
+                localStorage.setItem('naiyya_aura_question', question);
+                navigator.clipboard.writeText(question).then(() => {
+                    this.textContent = 'COPIED & SAVED LOCALLY ✓';
+                    setTimeout(() => { this.textContent = 'SAVE LOCALLY & COPY ↗'; }, 2000);
+                }).catch(() => {
+                    this.textContent = 'SAVED LOCALLY (copy manually)';
+                    setTimeout(() => { this.textContent = 'SAVE LOCALLY & COPY ↗'; }, 2000);
+                });
+            } catch(e) {
+                this.textContent = 'LOCAL STORAGE UNAVAILABLE';
+                setTimeout(() => { this.textContent = 'SAVE LOCALLY & COPY ↗'; }, 2000);
+            }
+        });
+
+        // =========================================
+        // 9. BOOTSTRAP
+        // =========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            addHoverListeners();
+            startIntro();
+        });
+    </script>
+</body>
+</html>
